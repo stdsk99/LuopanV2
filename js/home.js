@@ -35,14 +35,14 @@ const TOOLS = [
     { h: 'furniture.html', i: '🪑', l: 'ตรวจเฟอร์นิเจอร์', c: '#047857' },
     { h: 'room.html', i: '🚪', l: 'ผังรายห้อง', c: '#c2410c' },
     { h: 'water.html', i: '💧', l: 'จุดวางน้ำ/ประตู', c: '#1d4ed8' },
+    { h: 'luck.html', i: '✨', l: 'กระตุ้นโชค', c: '#a16207' },
     { h: 'today.html', i: '📅', l: 'ทิศมงคลวันนี้', c: '#7e22ce', sub: 'today' },
     { h: 'annual.html', i: '🗓️', l: 'ผังประจำปี', c: '#b45309' },
     { h: 'remedies.html', i: '🧰', l: 'คลังวิธีแก้', c: '#be123c' },
     { h: 'report.html', i: '📄', l: 'รายงาน PDF', c: '#475569' },
     { h: 'plan.html', i: '📐', l: 'แปลนบ้าน', c: '#0e7490' },
     { h: 'sun.html', i: '☀️', l: 'วัดทิศเงาแดด', c: '#ca8a04' },
-    { h: 'measure.html', i: '🛰️', l: 'วัดทิศแผนที่', c: '#0369a1' },
-    { h: 'index.html?full=1', i: '🔭', l: 'หล่อแก 3 มิติ', c: '#4338ca' }
+    { h: 'measure.html', i: '🛰️', l: 'วัดทิศแผนที่', c: '#0369a1' }
 ];
 // ทิศเงินของวันนี้ (財神) สำหรับป้ายเล็กใต้ไอคอน
 function todayCaiDir() {
