@@ -32,62 +32,18 @@ $('topics').addEventListener('click', (e) => {
     renderTopics(); render();
 });
 
-// จานหล่อแก: วงนอก 24 ภูเขา · วงใน 8 วังระบายสีตามเรื่องที่เลือก
-function dialSvg(A) {
-    const P = (r, d) => { const a = d * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; };
-    const wedge = (r0, r1, b0, b1, fill, stroke, extra) => { const [x0, y0] = P(r1, b0), [x1, y1] = P(r1, b1), [x2, y2] = P(r0, b1), [x3, y3] = P(r0, b0), L = (b1 - b0) > 180 ? 1 : 0; return `<path d="M${x0},${y0} A${r1},${r1} 0 ${L} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${L} 0 ${x3},${y3}Z" fill="${fill}" stroke="${stroke || '#334155'}" stroke-width="1" ${extra || ''}/>`; };
-    const txt = (r, d, s, size, fill, w, cls) => { const [x, y] = P(r, d); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" fill="${fill}" font-weight="${w || 600}" text-anchor="middle" dominant-baseline="central" transform="rotate(${d} ${x.toFixed(1)} ${y.toFixed(1)})" class="${cls || ''}" pointer-events="none">${s}</text>`; };
-    const topP = A.top.map(r => r.p), robP = A.rob ? A.rob.pals : [];
-    let h = '<circle r="198" fill="#0b1220" stroke="#a16207" stroke-width="3"/>';
-    for (let i = 0; i < 24; i++) {
-        const c = i * 15 - 15;
-        h += wedge(150, 196, c - 7.5, c + 7.5, i === CH.f.m ? 'rgba(239,68,68,0.3)' : 'transparent', '#475569');
-        h += txt(178, c, HOUSE_M24[i], 16, '#f8fafc', 700, 'cn');
-        h += txt(160, c, HOUSE_M24_TH[i], 9, '#94a3b8', 500);
+function gridHtml(A) {
+    const f = CH.f.palace, cells = Array(9).fill('');
+    const topP = A.top.map(r => r.p);
+    for (let k = 0; k < 8; k++) {
+        const p = (f + k) % 8, r = A.rows[p], rank = topP.indexOf(p);
+        const bg = rank >= 0 ? 'background:#422006;border-color:#eab308' : r.warn.length ? 'background:#3f0d16;border-color:#9f1239' : '';
+        cells[RING[k]] = `<div class="cell" style="${bg}"><div class="font-semibold">${DIR_S[p]}<span class="cn text-slate-500"> ${TRI[p]}</span></div>
+            <div class="text-[18px] leading-tight">${rank >= 0 ? ['🥇', '🥈', '🥉'][rank] : r.warn.length ? '⛔' : '·'}</div></div>`;
     }
-    A.rows.forEach(r => {
-        const c = r.p * 45, rank = topP.indexOf(r.p);
-        const fill = rank >= 0 ? `rgba(234,179,8,${[0.75, 0.55, 0.4][rank]})` : r.warn.length ? 'rgba(190,18,60,0.45)' : 'rgba(51,65,85,0.35)';
-        if (robP.includes(r.p)) h += wedge(145, 150, c - 22.5, c + 22.5, '#22d3ee', 'none');
-        h += wedge(62, 145, c - 22.5, c + 22.5, fill, '#475569', `data-p="${r.p}"`);
-        h += txt(128, c, DIR_S[r.p] + ' ' + TRI[r.p], 13, '#ffffff', 700);
-        h += txt(100, c, rank >= 0 ? ['🥇', '🥈', '🥉'][rank] : r.warn.length ? '⛔' : '·', rank >= 0 || r.warn.length ? 20 : 14, '#e2e8f0', 400);
-        if (rank >= 0) h += txt(78, c, 'กระตุ้น', 9.5, '#fde68a', 700);
-    });
-    h += '<circle r="60" fill="#0f172a" stroke="#475569"/>';
-    const [fx, fy] = P(203, ((house.facing % 360) + 360) % 360); h += `<circle cx="${fx}" cy="${fy}" r="5" fill="#ef4444"/>`;
-    return `<svg viewBox="-205 -205 410 410" width="100%" height="100%" role="img" aria-label="จานหล่อแกกระตุ้นโชค"><g id="rot">${h}</g>
-        <text y="-8" font-size="12" fill="#facc15" font-weight="700" text-anchor="middle" id="midT">▲ หน้าบ้าน</text><text y="10" font-size="11" fill="#e2e8f0" text-anchor="middle">${LUCK_TOPICS[TOPIC].icon} ${LUCK_TOPICS[TOPIC].l.split(' ')[0]}</text></svg>`;
-}
-let VIEW = 'front', HEAD = null, SHOWN = null;
-const norm = (d) => ((d % 360) + 360) % 360;
-function applyRot(deg) { const g = document.getElementById('rot'); if (g) g.setAttribute('transform', `rotate(${(-deg).toFixed(2)})`); }
-function setView(v) {
-    VIEW = v;
-    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-    $('needle').hidden = v !== 'live';
-    $('midT').textContent = v === 'front' ? '▲ หน้าบ้าน' : v === 'north' ? '▲ เหนือ' : '▲ ทิศที่หัวเครื่องชี้';
-    if (v !== 'live') { headingStop(); $('liveMsg').textContent = ''; applyRot(v === 'front' ? house.facing : 0); return; }
-    $('liveMsg').textContent = 'ถือเครื่องแนวราบ ยืนกลางบ้าน หันหัวเครื่องไปทางไหน จานจะบอกว่าทิศนั้นควรกระตุ้นไหม';
-    headingStart((d) => { HEAD = d; }, (m) => { $('liveMsg').textContent = m; });
-    const loop = () => {
-        if (VIEW !== 'live') return;
-        if (HEAD !== null) { SHOWN = SHOWN === null ? HEAD : norm(SHOWN + ((((HEAD - SHOWN + 540) % 360) - 180) * 0.18)); applyRot(SHOWN); }
-        requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-}
-function dialSection(A) {
-    return `<section class="card p-3">
-        <div class="seg flex flex-wrap gap-1.5 justify-center" role="group" aria-label="มุมมองจาน">
-            <button type="button" data-v="front" aria-pressed="true">หน้าบ้านอยู่บน</button>
-            <button type="button" data-v="north" aria-pressed="false">เหนืออยู่บน</button>
-            <button type="button" data-v="live" aria-pressed="false">🧭 หมุนตามเข็มทิศ</button>
-        </div>
-        <div id="dialWrap" class="mt-2">${dialSvg(A)}<div id="needle" hidden></div></div>
-        <div class="flex flex-wrap justify-center gap-3 text-[11px] text-slate-400 mt-1"><span style="color:#fde047">■ จุดกระตุ้น 🥇🥈🥉</span><span style="color:#fb7185">■ ⛔ ห้ามเริ่มติดตั้งช่วงนี้</span>${A.rob ? '<span style="color:#22d3ee">■ ผัง 7 ดาวขโมยโชค</span>' : ''}<span style="color:#f87171">● หน้าบ้าน</span></div>
-        <p id="liveMsg" class="text-center text-[12px] text-amber-300 min-h-[1em]"></p>
-        <p class="text-center text-[11px] text-slate-500">แตะวังบนจานเพื่อดูรายละเอียด</p></section>`;
+    cells[4] = `<div class="cell flex items-center justify-center text-slate-500">กลางบ้าน</div>`;
+    return `<div class="text-center text-[11px] text-slate-400">▲ หน้าบ้าน</div><div class="grid grid-cols-3 gap-1.5 mt-1">${cells.join('')}</div>
+        <div class="text-[11px] text-slate-400 mt-1.5">🥇🥈🥉 จุดกระตุ้น · ⛔ ช่วงนี้ห้ามเริ่มติดตั้งของใหม่</div>`;
 }
 
 function dayList(r) {
@@ -120,11 +76,11 @@ function render() {
                 <li>ประตูหรือทางเข้าหลักควรอยู่ในกลุ่มทิศนี้</li>
             </ol>${A.rows[CH.f.palace].warn.length ? `<p class="mt-2 text-[12px] text-amber-300">⚠️ ปีนี้ทิศ${DIR_S[CH.f.palace]}มี: ${A.rows[CH.f.palace].warn.join(' · ')} ทำทางให้โล่งได้ แต่เลื่อนการตั้งน้ำหรือติดตั้งของใหม่ไปหลังเปลี่ยนปีฮวงจุ้ย (立春)</p>` : ''}</section>`;
     }
-    h = dialSection(A) + h;
+    h += `<section class="card p-4">${gridHtml(A)}</section>`;
     if (!A.top.length) h += `<section class="card p-4 text-[13px] text-amber-200">ช่วงนี้ยังไม่มีจุดที่ดาวหนุนเรื่อง${T.l}ชัดเจน ลองเลือกเรื่องอื่น หรือกลับมาดูเดือนหน้า เพราะดาวจรเดือนเปลี่ยนทุกเดือน</section>`;
     A.top.forEach((r, i) => {
         const it = luckItems(TOPIC, r);
-        h += `<section class="card p-4 text-[13px] space-y-2.5" id="pal${r.p}">
+        h += `<section class="card p-4 text-[13px] space-y-2.5">
             <div class="flex items-center gap-2"><span class="text-2xl">${['🥇', '🥈', '🥉'][i]}</span>
                 <h2 class="font-bold text-yellow-300 text-[16px] flex-1">ทิศ${DIR[r.p]}${cn(TRI[r.p])}</h2></div>
             <ul class="text-[12.5px] text-slate-300 space-y-0.5">${r.why.map(w => `<li>✓ ${w}</li>`).join('')}</ul>
@@ -134,16 +90,9 @@ function render() {
         </section>`;
     });
     const bad = A.rows.filter(r => r.warn.length);
-    if (bad.length) h += `<section class="card p-4 text-[13px]" id="palBad"><h2 class="font-semibold text-rose-300 mb-1.5">⛔ ทิศที่ไม่ควรเริ่มวางของใหม่ช่วงนี้</h2>
+    if (bad.length) h += `<section class="card p-4 text-[13px]"><h2 class="font-semibold text-rose-300 mb-1.5">⛔ ทิศที่ไม่ควรเริ่มวางของใหม่ช่วงนี้</h2>
         <ul class="space-y-1">${bad.map(r => `<li><b class="text-white">${DIR_S[r.p]}</b> <span class="text-slate-400">${r.warn.join(' · ')}</span></li>`).join('')}</ul></section>`;
     if (!KUA) h += `<p class="text-[12px] text-slate-400 px-1">ใส่วันเกิดเจ้าของบ้านที่ <a href="home.html#setup" class="underline text-sky-300">ข้อมูลบ้าน</a> เพื่อให้แอปนับทิศดีส่วนตัว (${T.person}) ด้วย</p>`;
-    const keep = VIEW;
-    headingStop(); $('content').innerHTML = h; setView(keep);
-    document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
-    $('dialWrap').addEventListener('click', (e) => {
-        const w = e.target.closest('[data-p]'); if (!w) return;
-        const el = $('pal' + w.dataset.p) || (A.rows[+w.dataset.p].warn.length ? $('palBad') : null);
-        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.boxShadow = '0 0 0 3px #facc15'; setTimeout(() => { el.style.boxShadow = ''; }, 1500); }
-    });
+    $('content').innerHTML = h;
 }
 renderTopics(); render();

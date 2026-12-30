@@ -121,6 +121,11 @@ function renderSummary() {
             ${ch.ti ? `<p class="text-[11px] text-slate-500 mt-2">ใช้ผังทดแทน${cn('替卦')} ตามตัวเลือก</p>` : ''}</details>
     </section>
     ${toolsGrid()}`;
+    // ---------- จานกระตุ้นโชค (พับไว้ วาดเมื่อกางครั้งแรก) ----------
+    const lpx = getExactPillars(new Date()), LT = luckTopicGet();
+    const LA = luckAnalyze(LT, ch, houseMonthStar(lpx.year, lpx.month), ((year - 4) % 12 + 12) % 12, ownerKua());
+    const luckSum = (A, t) => `${LUCK_TOPICS[t].icon} ${LUCK_TOPICS[t].l.split(' ')[0]}: ${A.top[0] ? 'จุดเด่นทิศ' + HOUSE_PALACE_SHORT[A.top[0].p] : 'ช่วงนี้ยังไม่มีจุดเด่น'}${A.rob ? ' · 🌟 7 ดาวขโมยโชค' : ''}`;
+    h += `<details class="card p-4" id="luckBox"><summary class="cursor-pointer"><b class="text-yellow-300">✨ จานกระตุ้นโชค</b> <span class="text-[12px] text-slate-400" id="luckSum">${luckSum(LA, LT)}</span></summary><div id="luckDial"></div></details>`;
     // ---------- 2. ผังบ้าน 9 ช่อง (หน้าบ้านอยู่ด้านบน) ----------
     const RING = [1, 2, 5, 8, 7, 6, 3, 0];
     const cellPal = new Array(9).fill('C');
@@ -165,6 +170,11 @@ function renderSummary() {
     box.innerHTML = h;
     box.querySelectorAll('#houseGrid [data-p]').forEach(el => el.addEventListener('click', () => selectPal(el.dataset.p === 'C' ? 'C' : +el.dataset.p)));
     box.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => { selectPal(+el.dataset.goto); $('houseGrid').scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
+    const lb = $('luckBox');
+    lb.addEventListener('toggle', () => {
+        if (lb.open && !$('luckDial').childElementCount) luckDialMount($('luckDial'), ch, houseMonthStar(lpx.year, lpx.month), ((year - 4) % 12 + 12) % 12, ownerKua(), (A) => { $('luckSum').textContent = luckSum(A, LD.topic); });
+        if (!lb.open) headingStop();
+    });
     const ab = $('askBirth'); if (ab) ab.addEventListener('click', () => { $('setup').open = true; $('inBirth').focus(); });
     selectPal(s.bads[0] ? s.bads[0].p : (s.goods[0] ? s.goods[0].p : f.palace));
 }
