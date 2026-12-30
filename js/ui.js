@@ -160,6 +160,13 @@ function updateStatusBadge() {
             : `<button onclick="houseStartMeasure()" class="bg-indigo-600 hover:bg-indigo-500 text-white rounded-full px-3 py-1 text-[clamp(11px,2.8vmin,16px)]">📍 ${house ? 'วัดทิศใหม่' : 'วัดทิศบ้าน'}</button>`;
         legendHtml = `<div class="flex flex-wrap justify-center items-center gap-x-2.5 gap-y-1.5 mt-1.5 pt-1.5 border-t border-slate-700/80 text-[clamp(11px,2.8vmin,18px)]"><span class="text-amber-400">ภูเขา</span><span class="text-blue-400">น้ำ</span><span class="text-slate-400">ยุค</span><span class="bg-amber-400 text-slate-900 rounded px-1">จรปี</span><span class="text-green-400">□ ดาวรุ่ง</span>${btn}</div>`;
     }
+    else if (state.viewMode === 'LUCK') {
+        // โหมดกระตุ้นโชค (js/luck-core.js + js/flyingstar.js)
+        const t = luckTopicGet(), T = LUCK_TOPICS[t];
+        modeName = `<span class="text-yellow-400 font-bold text-[clamp(14px,3.5vmin,24px)]">✨ โหมด: กระตุ้นโชค · ${T.icon} ${T.l}</span><span class="text-[clamp(11px,2.8vmin,18px)] text-slate-300 font-normal mt-0.5 block">${house ? 'ดาวบ้าน + ดาวจรปี/เดือน + ทิศดีของเจ้าของบ้าน' : 'ยังไม่ได้บันทึกทิศบ้าน'}</span>`;
+        legendHtml = `<div class="flex flex-wrap justify-center items-center gap-1.5 mt-1.5 pt-1.5 border-t border-slate-700/80 text-[clamp(11px,2.8vmin,16px)]">${Object.keys(LUCK_TOPICS).map(k => `<button onclick="houseLuckTopic('${k}')" class="rounded-full px-2.5 py-1 border ${k === t ? 'bg-yellow-500 text-slate-900 border-yellow-500 font-semibold' : 'bg-slate-800 text-slate-200 border-slate-600'}">${LUCK_TOPICS[k].icon} ${LUCK_TOPICS[k].l.split(' ')[0]}</button>`).join('')}<a href="luck.html" class="rounded-full px-2.5 py-1 bg-indigo-600 text-white">วันดีเริ่มวาง →</a></div>
+            <div class="flex flex-wrap justify-center gap-2 mt-1 text-[clamp(10px,2.5vmin,14px)] text-slate-300"><span>🥇 จุดเด่น</span><span>✅ กระตุ้นได้</span><span>🛡️ ควรแก้</span><span>⛔ ห้ามเริ่มติดตั้ง</span><span class="text-cyan-300">▬ 7 ดาวขโมยโชค</span></div>`;
+    }
     els.statusBadge.innerHTML = `<div class="flex flex-col text-yellow-500">${modeName}</div>${legendHtml}`;
 }
 
@@ -192,7 +199,8 @@ els.quickLayerBtn.addEventListener('click', () => {
     if (state.viewMode === 'TIME') { state.viewMode = 'KUA'; state.is64GuaMode = false; } 
     else if (state.viewMode === 'KUA') { state.viewMode = 'STARS'; state.is64GuaMode = false; } 
     else if (state.viewMode === 'STARS') { state.viewMode = 'HOUSE'; state.is64GuaMode = false; } 
-    else if (state.viewMode === 'HOUSE') { state.is64GuaMode = true; state.viewMode = '64GUA'; } 
+    else if (state.viewMode === 'HOUSE') { state.viewMode = 'LUCK'; state.is64GuaMode = false; } 
+    else if (state.viewMode === 'LUCK') { state.is64GuaMode = true; state.viewMode = '64GUA'; } 
     else { state.is64GuaMode = false; state.viewMode = 'TIME'; }
     setActiveMenuButton(); updateStatusBadge(); draw2DTexture(); updateAdviceBox(state.currentDegree);
 });
@@ -242,7 +250,7 @@ function updateAdviceBox(deg) {
     els.dirLabel.innerText = `${dirData.name} (${dirCode})`; 
     els.degreeValue.innerText = deg.toFixed(1) + '°';
     let title = "", remedy = "", hasBad = false;
-    if (state.viewMode !== 'HOUSE') els.dirAdvice.classList.replace('border-emerald-500', 'border-slate-300');
+    if (state.viewMode !== 'HOUSE' && state.viewMode !== 'LUCK') els.dirAdvice.classList.replace('border-emerald-500', 'border-slate-300');
 
     if (state.is64GuaMode || state.viewMode === '64GUA') {
         const guaWidth = 5.625; const margin = 0.5; const boundaryDistance = deg % guaWidth; 
@@ -260,9 +268,9 @@ function updateAdviceBox(deg) {
             els.dirAdvice.classList.replace('border-slate-300', 'border-indigo-500'); 
             els.adviceTitle.className = 'font-bold text-[clamp(14px,3.5vmin,24px)] tracking-wide leading-tight mb-1 text-indigo-600';
         }
-    } else if (state.viewMode === 'HOUSE') {
-        // คำแนะนำของวังที่ชี้อยู่ ตามผังดาวเหินของบ้าน (js/flyingstar.js)
-        const adv = houseAdvice(deg);
+    } else if (state.viewMode === 'HOUSE' || state.viewMode === 'LUCK') {
+        // คำแนะนำของวังที่ชี้อยู่ ตามผังดาวเหินของบ้าน หรือโหมดกระตุ้นโชค (js/flyingstar.js)
+        const adv = state.viewMode === 'LUCK' ? houseLuckAdvice(deg) : houseAdvice(deg);
         title = adv.title; remedy = adv.remedy;
         ['border-slate-300', 'border-red-500', 'border-orange-500', 'border-indigo-500', 'border-emerald-500'].forEach(c => els.dirAdvice.classList.remove(c));
         const tone = { fatal: ['border-red-500', 'text-red-600'], bad: ['border-orange-500', 'text-orange-600'], good: ['border-emerald-500', 'text-emerald-600'], normal: ['border-slate-300', 'text-slate-700'] }[adv.level];
