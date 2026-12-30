@@ -8,6 +8,9 @@ const LUCK_TOPICS = {
     health: { icon: '🩺', l: 'สุขภาพ', cn: '丁', person: '天醫', yi: ['祈福', '求医', '治病'] },
     love:   { icon: '💗', l: 'ความรัก การเรียน', cn: '桃花·文昌', person: '延年', stars: [4, 1], yi: ['祈福', '纳采', '嫁娶', '入学'] }
 };
+// เรื่องที่เลือก (จำร่วมทุกหน้า)
+function luckTopicGet() { let t = 'money'; try { t = localStorage.getItem('luopan_luck_topic') || 'money'; } catch (e) {} return LUCK_TOPICS[t] ? t : 'money'; }
+function luckTopicSet(t) { try { localStorage.setItem('luopan_luck_topic', t); } catch (e) {} }
 // คำ 宜 ที่ใช้ในหน้านี้ (แปลสรุปเอง)
 const LUCK_YI_TH = { '纳财': 'รับทรัพย์', '开市': 'เปิดกิจการ', '交易': 'ซื้อขาย', '立券': 'ทำสัญญา', '祈福': 'ขอพร', '出行': 'เดินทาง', '求医': 'หาหมอ', '治病': 'รักษาโรค', '纳采': 'สู่ขอ', '嫁娶': 'แต่งงาน', '入学': 'เข้าเรียน' };
 const LUCK_TL = { wang: 4, sheng: 3, tui: 0, shuai: -1, sha: -3 };
@@ -84,4 +87,24 @@ function luckDays(topic, p, C, days) {
         out.push({ d, yi, ds, mo, good: tk === 'wang' || tk === 'sheng' });
     }
     return out.sort((a, b) => (b.good - a.good) || (a.d - b.d)).slice(0, 5).sort((a, b) => a.d - b.d);
+}
+
+// คำแนะนำรายทิศ (ใช้ร่วม: หน้ากระตุ้นโชค จานในหน้าบ้านของฉัน และหล่อแก 3 มิติ)
+// st: top = จุดเด่น · ok = กระตุ้นได้ · fix = ควรแก้ · ban = ห้ามเริ่มติดตั้งช่วงนี้ · norm = ปกติ
+const LUCK_ST = {
+    top: { i: '🥇', l: 'จุดกระตุ้น', c: '#fde047' }, ok: { i: '✅', l: 'กระตุ้นได้', c: '#86efac' },
+    fix: { i: '🛡️', l: 'ควรแก้', c: '#fdba74' }, ban: { i: '⛔', l: 'ห้ามเริ่มติดตั้งช่วงนี้', c: '#fda4af' }, norm: { i: '◽', l: 'ปกติ ไม่ต้องทำ', c: '#cbd5e1' }
+};
+function luckDirAdvice(topic, A, p, C) {
+    const r = A.rows[p], rank = A.top.findIndex(x => x.p === p);
+    const badOf = (n) => n === 5 || ([2, 3, 7].includes(n) && !['wang', 'sheng'].includes(houseTimeliness(n, C).k));
+    const worst = [5, 2, 3, 7].find(n => (n === r.w || n === r.m) && badOf(n));
+    let st, text, items = null, star = null;
+    if (rank >= 0) { st = 'top'; items = luckItems(topic, r); text = r.why.join(' · '); }
+    else if (r.warn.some(w => !w.startsWith('ดาวบ้าน'))) { st = 'ban'; text = r.warn.filter(w => !w.startsWith('ดาวบ้าน')).join(' · ') + ' · ช่วงนี้อย่าเริ่มวางหรือติดตั้งของใหม่'; }
+    else if (worst) { st = 'fix'; star = worst; items = REMEDY[worst]; text = `ดาว ${worst} ${HOUSE_STAR_MEAN[worst]} อยู่${worst === r.w ? 'ดาวน้ำ' : 'ดาวภูเขา'} ไม่ควรกระตุ้น ใช้ของแก้แทน`; }
+    else if (r.s >= 1) { st = 'ok'; items = luckItems(topic, r); text = r.why.join(' · ') || 'ดาวพอหนุนได้'; }
+    else { st = 'norm'; text = r.why.length ? r.why.join(' · ') : `ช่วงนี้ไม่ใช่จุดเด่นเรื่อง${LUCK_TOPICS[topic].l}`; }
+    const S = LUCK_ST[st];
+    return { st, icon: rank >= 0 ? ['🥇', '🥈', '🥉'][rank] : S.i, label: S.l, color: S.c, text, items, star, r };
 }

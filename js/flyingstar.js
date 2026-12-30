@@ -9,6 +9,14 @@ function houseCurrentChart() {
     return houseChart(house.facing, housePeriod(), state.calc.stars.center, state.calc.timeBazi ? houseCurrentPeriod(state.calc.timeBazi.solarYear) : undefined);
 }
 
+// ---------- โหมดกระตุ้นโชค (สูตรใน js/luck-core.js) ----------
+function houseLuckA(ch) {
+    const tb = state.calc.timeBazi; if (!ch || !tb) return null;
+    return luckAnalyze(luckTopicGet(), ch, houseMonthStar(tb.year, tb.month), ((tb.solarYear - 4) % 12 + 12) % 12, simpleOwnerKua());
+}
+function houseLuckTopic(t) { luckTopicSet(t); updateStatusBadge(); draw2DTexture(); updateAdviceBox(state.currentDegree); }
+const HOUSE_LUCK_FILL = { top: 'rgba(234,179,8,0.45)', ok: 'rgba(22,163,74,0.28)', fix: 'rgba(194,65,12,0.3)', ban: 'rgba(190,18,60,0.38)', norm: 'transparent' };
+
 // ---------- จานในโหมดดาวเหินของบ้าน ----------
 // เรียกจาก draw2DTexture() ใน luopan3d.js; g = ค่ารัศมีและฟังก์ชันวาดของจาน
 function drawHouseDial(g) {
@@ -41,9 +49,15 @@ function drawHouseDial(g) {
     }
 
     // 8 วัง
+    const LA = state.viewMode === 'LUCK' ? houseLuckA(ch) : null;
+    if (LA && LA.rob) LA.rob.pals.forEach(p => drawSeg(rBrn * 0.95, rBrn, p * 45 - 22.5, p * 45 + 22.5, 'rgba(34,211,238,0.85)', 'transparent'));
     for (let p = 0; p < 8; p++) {
         const mid = p * 45;
-        if (ch) {
+        if (LA) {
+            const d = luckDirAdvice(luckTopicGet(), LA, p, ch.C);
+            drawSeg(rTai, rBrn * 0.95, mid - 22.5, mid + 22.5, HOUSE_LUCK_FILL[d.st], 'transparent');
+            if (d.st !== 'norm') drawTxt(d.icon, rBrn * 0.77, mid, '#ffffff', `${baseFontSize * 0.85}px sans-serif`, 'transparent');
+        } else if (ch) {
             const isWang = ch.mt.g[p] === ch.C || ch.ft.g[p] === ch.C;
             if (ch.an.g[p] === 5) drawSeg(rTai, rBrn, mid - 22.5, mid + 22.5, 'rgba(250,204,21,0.12)', 'transparent');
             else if (isWang) drawSeg(rTai, rBrn, mid - 22.5, mid + 22.5, 'rgba(74,222,128,0.13)', 'transparent');
@@ -68,6 +82,16 @@ function drawHouseDial(g) {
     ctx.beginPath(); ctx.arc(0, 0, rTai * 1.35, 0, 2 * Math.PI); ctx.fillStyle = '#0f172a'; ctx.fill();
     ctx.strokeStyle = ringColor; ctx.lineWidth = 2; ctx.stroke();
     if (ch) houseStarBox(0, 0, upright, ch.mt.c, ch.ft.c, ch.base.c, ch.an.c, ch.C, baseFontSize * 1.0, true);
+}
+// คำแนะนำโหมดกระตุ้นโชคของทิศที่ชี้
+function houseLuckAdvice(deg) {
+    const ch = houseCurrentChart(), A = houseLuckA(ch);
+    if (!A) return { title: 'ยังไม่ได้บันทึกทิศบ้าน', remedy: 'หันเข็มทิศออกหน้าบ้าน แล้วบันทึกทิศบ้านก่อน', level: 'normal' };
+    const p = Math.floor(norm360(deg + 22.5) / 45) % 8, d = luckDirAdvice(luckTopicGet(), A, p, ch.C);
+    const items = d.items ? ' · ใช้: ' + d.items.items.map(x => x.l).join(' / ') : '';
+    const rob = A.rob && A.rob.pals.includes(p) ? ' · 🌟 ทิศของผัง 7 ดาวขโมยโชค: ทำให้โล่งเชื่อมถึงกัน' : '';
+    return { title: `${HOUSE_PALACE_SHORT[p]} · ${d.icon} ${d.label}`, remedy: d.text + items + rob,
+        level: { top: 'good', ok: 'good', fix: 'bad', ban: 'fatal', norm: 'normal' }[d.st] };
 }
 // กล่องตัวเลขดาว: ภูเขา (เหลือง) · น้ำ (ฟ้า) · ยุค (เทา) · จรปี (ป้ายเหลือง)
 function houseStarBox(r, deg, upright, m, f, b, a, P, fs, plain) {
@@ -238,7 +262,7 @@ function houseRefresh() {
     houseUpdateInfo();
     renderHousePanel();
     if (typeof renderPersonDetail === 'function') renderPersonDetail();
-    if (state.viewMode === 'HOUSE') { updateStatusBadge(); draw2DTexture(); updateAdviceBox(state.currentDegree); }
+    if (state.viewMode === 'HOUSE' || state.viewMode === 'LUCK') { updateStatusBadge(); draw2DTexture(); updateAdviceBox(state.currentDegree); }
 }
 // หมุนจานไปที่ทิศหน้าบ้านและหยุดไว้ (ให้แปลนกับจานตรงกัน)
 function houseLockDial() {
@@ -261,6 +285,6 @@ function houseStartMeasure() {
 
 // เข้าโหมดดาวเหินของบ้าน: ล็อคจานที่ทิศบ้าน
 document.querySelectorAll('.layer-btn[data-layer="HOUSE"]').forEach(b => b.addEventListener('click', () => houseLockDial()));
-els.quickLayerBtn.addEventListener('click', () => { if (state.viewMode === 'HOUSE') houseLockDial(); });
+els.quickLayerBtn.addEventListener('click', () => { if (state.viewMode === 'HOUSE' || state.viewMode === 'LUCK') houseLockDial(); });
 // เลื่อนแถบปรับองศาในโหมดนี้: วาดตัวเลขใหม่ให้ตั้งตรงเมื่อปล่อยมือ
-els.manualDegree.addEventListener('change', () => { if (state.viewMode === 'HOUSE') draw2DTexture(); });
+els.manualDegree.addEventListener('change', () => { if (state.viewMode === 'HOUSE' || state.viewMode === 'LUCK') draw2DTexture(); });

@@ -32,18 +32,31 @@ $('topics').addEventListener('click', (e) => {
     renderTopics(); render();
 });
 
+const ST_BG = { top: 'background:#422006;border-color:#eab308', ok: 'border-color:#16a34a', fix: 'background:#431407;border-color:#c2410c', ban: 'background:#3f0d16;border-color:#9f1239', norm: '' };
 function gridHtml(A) {
     const f = CH.f.palace, cells = Array(9).fill('');
-    const topP = A.top.map(r => r.p);
     for (let k = 0; k < 8; k++) {
-        const p = (f + k) % 8, r = A.rows[p], rank = topP.indexOf(p);
-        const bg = rank >= 0 ? 'background:#422006;border-color:#eab308' : r.warn.length ? 'background:#3f0d16;border-color:#9f1239' : '';
-        cells[RING[k]] = `<div class="cell" style="${bg}"><div class="font-semibold">${DIR_S[p]}<span class="cn text-slate-500"> ${TRI[p]}</span></div>
-            <div class="text-[18px] leading-tight">${rank >= 0 ? ['🥇', '🥈', '🥉'][rank] : r.warn.length ? '⛔' : '·'}</div></div>`;
+        const p = (f + k) % 8, d = luckDirAdvice(TOPIC, A, p, CH.C);
+        cells[RING[k]] = `<button type="button" data-gp="${p}" class="cell w-full" style="${ST_BG[d.st]}"><div class="font-semibold">${DIR_S[p]}<span class="cn text-slate-500"> ${TRI[p]}</span></div>
+            <div class="text-[18px] leading-tight">${d.icon}</div></button>`;
     }
     cells[4] = `<div class="cell flex items-center justify-center text-slate-500">กลางบ้าน</div>`;
     return `<div class="text-center text-[11px] text-slate-400">▲ หน้าบ้าน</div><div class="grid grid-cols-3 gap-1.5 mt-1">${cells.join('')}</div>
-        <div class="text-[11px] text-slate-400 mt-1.5">🥇🥈🥉 จุดกระตุ้น · ⛔ ช่วงนี้ห้ามเริ่มติดตั้งของใหม่</div>`;
+        <div class="text-[11px] text-slate-400 mt-1.5">🥇🥈🥉 จุดกระตุ้น · ✅ กระตุ้นได้ · 🛡️ ควรแก้ · ⛔ ช่วงนี้ห้ามเริ่มติดตั้ง · ◽ ปกติ · แตะช่องเพื่อดูคำแนะนำ</div>`;
+}
+// การ์ด "กระตุ้นได้ทุกทิศ" เรียงตามเข็มนาฬิกาจากหน้าบ้าน
+function allDirsHtml(A) {
+    const f = CH.f.palace, rows = [];
+    for (let k = 0; k < 8; k++) {
+        const p = (f + k) % 8, d = luckDirAdvice(TOPIC, A, p, CH.C);
+        rows.push(`<li id="dir${p}" class="rounded-xl bg-slate-950/60 border border-slate-800 p-2.5 transition-shadow">
+            <div class="flex items-center gap-2"><span class="text-lg">${d.icon}</span><b class="text-white">${DIR[p]}</b><span class="cn text-slate-500">${TRI[p]}</span>
+                <span class="ml-auto text-[11.5px]" style="color:${d.color}">${d.label}</span></div>
+            <div class="text-[12px] text-slate-400 mt-0.5">ภูเขา ${d.r.m} · น้ำ ${d.r.w} · จรปี ${d.r.a} — ${d.text}</div>
+            ${d.items ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${d.items.items.map(x => remedyChip(x, 22)).join('')}</div>` : ''}</li>`);
+    }
+    return `<section class="card p-4 text-[13px]"><h2 class="font-bold text-sky-300 mb-1">📋 กระตุ้นได้ทุกทิศ</h2>
+        <p class="text-[11.5px] text-slate-500 mb-2">เรียงจากหน้าบ้านตามเข็มนาฬิกา · ขึ้นกับดาวในทิศนั้นของบ้านหลังนี้</p><ul class="space-y-1.5">${rows.join('')}</ul></section>`;
 }
 
 function dayList(r) {
@@ -89,10 +102,15 @@ function render() {
             <div><div class="font-semibold text-white mb-1">วันดีเริ่มวาง</div>${dayList(r)}</div>
         </section>`;
     });
+    h += allDirsHtml(A);
     const bad = A.rows.filter(r => r.warn.length);
     if (bad.length) h += `<section class="card p-4 text-[13px]"><h2 class="font-semibold text-rose-300 mb-1.5">⛔ ทิศที่ไม่ควรเริ่มวางของใหม่ช่วงนี้</h2>
         <ul class="space-y-1">${bad.map(r => `<li><b class="text-white">${DIR_S[r.p]}</b> <span class="text-slate-400">${r.warn.join(' · ')}</span></li>`).join('')}</ul></section>`;
     if (!KUA) h += `<p class="text-[12px] text-slate-400 px-1">ใส่วันเกิดเจ้าของบ้านที่ <a href="home.html#setup" class="underline text-sky-300">ข้อมูลบ้าน</a> เพื่อให้แอปนับทิศดีส่วนตัว (${T.person}) ด้วย</p>`;
     $('content').innerHTML = h;
+    document.querySelectorAll('[data-gp]').forEach(b => b.addEventListener('click', () => {
+        const el = $('dir' + b.dataset.gp); if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.boxShadow = '0 0 0 3px #facc15'; setTimeout(() => { el.style.boxShadow = ''; }, 1500);
+    }));
 }
 renderTopics(); render();

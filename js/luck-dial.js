@@ -4,9 +4,8 @@
 const LD = { el: null, ch: null, mc: 0, yz: 0, kua: 0, topic: 'money', view: 'front', head: null, shown: null, A: null };
 const LD_DIR = ['เหนือ', 'อีสาน', 'ตะวันออก', 'อาคเนย์', 'ใต้', 'หรดี', 'ตะวันตก', 'พายัพ'];
 const LD_TRI = ['坎', '艮', '震', '巽', '離', '坤', '兌', '乾'];
+const LUCK_FILL = { ok: 'rgba(22,163,74,0.35)', fix: 'rgba(194,65,12,0.4)', ban: 'rgba(190,18,60,0.45)', norm: 'rgba(51,65,85,0.35)' };
 const ldNorm = (d) => ((d % 360) + 360) % 360;
-function luckTopicGet() { let t = 'money'; try { t = localStorage.getItem('luopan_luck_topic') || 'money'; } catch (e) {} return LUCK_TOPICS[t] ? t : 'money'; }
-function luckTopicSet(t) { try { localStorage.setItem('luopan_luck_topic', t); } catch (e) {} }
 
 function luckDialSvg(A, ch, topic) {
     const P = (r, d) => { const a = d * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; };
@@ -21,12 +20,12 @@ function luckDialSvg(A, ch, topic) {
         h += txt(160, c, HOUSE_M24_TH[i], 9, '#94a3b8', 500);
     }
     A.rows.forEach(r => {
-        const c = r.p * 45, rank = topP.indexOf(r.p);
-        const fill = rank >= 0 ? `rgba(234,179,8,${[0.75, 0.55, 0.4][rank]})` : r.warn.length ? 'rgba(190,18,60,0.45)' : 'rgba(51,65,85,0.35)';
+        const c = r.p * 45, rank = topP.indexOf(r.p), d = luckDirAdvice(topic, A, r.p, ch.C);
+        const fill = rank >= 0 ? `rgba(234,179,8,${[0.75, 0.55, 0.4][rank]})` : LUCK_FILL[d.st];
         if (robP.includes(r.p)) h += wedge(145, 150, c - 22.5, c + 22.5, '#22d3ee', 'none');
         h += wedge(62, 145, c - 22.5, c + 22.5, fill, '#475569', `data-ldp="${r.p}" style="cursor:pointer"`);
         h += txt(128, c, LD_DIR[r.p] + ' ' + LD_TRI[r.p], 13, '#ffffff', 700);
-        h += txt(100, c, rank >= 0 ? ['🥇', '🥈', '🥉'][rank] : r.warn.length ? '⛔' : '·', rank >= 0 || r.warn.length ? 20 : 14, '#e2e8f0', 400);
+        h += txt(100, c, d.st === 'norm' ? '·' : d.icon, d.st === 'norm' ? 14 : 20, '#e2e8f0', 400);
         if (rank >= 0) h += txt(78, c, 'กระตุ้น', 9.5, '#fde68a', 700);
     });
     h += '<circle r="60" fill="#0f172a" stroke="#475569"/>';
@@ -55,16 +54,11 @@ function ldSetView(v) {
 }
 
 function ldDetail(p) {
-    const r = LD.A.rows[p], rank = LD.A.top.findIndex(x => x.p === p), box = document.getElementById('ldDetail');
-    const name = `<b class="text-white text-[14px]">ทิศ${LD_DIR[p]}</b> <span class="cn text-slate-400">${LD_TRI[p]}</span>`;
-    if (rank >= 0) {
-        const it = luckItems(LD.topic, r);
-        box.innerHTML = `${['🥇', '🥈', '🥉'][rank]} ${name} <span class="text-amber-300 text-[12px]">จุดกระตุ้น</span>
-            <ul class="mt-1 text-[12.5px] space-y-0.5">${r.why.map(w => `<li>✓ ${w}</li>`).join('')}</ul>
-            <div class="mt-2 text-[12px] text-slate-400">ใช้: ${it.p}</div><div class="flex flex-wrap gap-1.5 mt-1">${it.items.map(x => remedyChip(x, 24)).join('')}</div>
-            <a href="luck.html" class="inline-block mt-2 text-[12px] text-sky-300 underline">ดูวันดีเริ่มวาง →</a>`;
-    } else if (r.warn.length) box.innerHTML = `⛔ ${name}<div class="mt-1 text-[12.5px] text-rose-300">${r.warn.join(' · ')}</div><div class="text-[12px] text-slate-400 mt-1">ช่วงนี้ไม่ควรเริ่มวางหรือติดตั้งของใหม่ทิศนี้</div>`;
-    else box.innerHTML = `${name}<div class="mt-1 text-[12.5px] text-slate-400">ช่วงนี้ไม่ใช่จุดเด่นเรื่อง${LUCK_TOPICS[LD.topic].l}${r.why.length ? ' · ' + r.why.join(' · ') : ''}</div>`;
+    const d = luckDirAdvice(LD.topic, LD.A, p, LD.ch.C), box = document.getElementById('ldDetail');
+    box.innerHTML = `${d.icon} <b class="text-white text-[14px]">ทิศ${LD_DIR[p]}</b> <span class="cn text-slate-400">${LD_TRI[p]}</span> <span class="text-[12px]" style="color:${d.color}">${d.label}</span>
+        <div class="mt-1 text-[12.5px]">ภูเขา ${d.r.m} · น้ำ ${d.r.w} · จรปี ${d.r.a} — ${d.text}</div>
+        ${d.items ? `<div class="mt-2 text-[12px] text-slate-400">ใช้: ${d.items.p}</div><div class="flex flex-wrap gap-1.5 mt-1">${d.items.items.map(x => remedyChip(x, 24)).join('')}</div>` : ''}
+        ${d.st === 'top' ? '<a href="luck.html" class="inline-block mt-2 text-[12px] text-sky-300 underline">ดูวันดีเริ่มวาง →</a>' : ''}`;
 }
 
 function ldRender() {
@@ -76,7 +70,7 @@ function ldRender() {
         <div class="flex flex-wrap gap-1.5 justify-center mt-3 text-[12px]" role="group" aria-label="มุมมองจาน">${[['front', 'หน้าบ้านอยู่บน'], ['north', 'เหนืออยู่บน'], ['live', '🧭 หมุนตามเข็มทิศ']].map(([v, l]) => `<button type="button" data-ldv="${v}" aria-pressed="false" class="rounded-full px-3 py-1.5 border border-slate-700 bg-slate-800 text-slate-200">${l}</button>`).join('')}</div>
         <div style="position:relative;width:min(88vw,400px);aspect-ratio:1;margin:8px auto 0">${luckDialSvg(A, LD.ch, LD.topic)}
             <div id="ldNeedle" hidden style="position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #ef4444"></div></div>
-        <div class="flex flex-wrap justify-center gap-3 text-[11px] text-slate-400 mt-1"><span style="color:#fde047">■ จุดกระตุ้น</span><span style="color:#fb7185">■ ⛔ ห้ามเริ่มติดตั้ง</span>${A.rob ? '<span style="color:#22d3ee">■ ผัง 7 ดาวขโมยโชค</span>' : ''}</div>
+        <div class="flex flex-wrap justify-center gap-3 text-[11px] text-slate-400 mt-1"><span style="color:#fde047">■ จุดกระตุ้น</span><span style="color:#4ade80">■ กระตุ้นได้</span><span style="color:#fb923c">■ ควรแก้</span><span style="color:#fb7185">■ ห้ามเริ่มติดตั้ง</span>${A.rob ? '<span style="color:#22d3ee">■ ผัง 7 ดาวขโมยโชค</span>' : ''}</div>
         <p id="ldMsg" class="text-center text-[12px] text-amber-300 min-h-[1em]"></p>
         <div id="ldDetail" class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-[13px] text-slate-300" aria-live="polite"></div>
         ${A.rob ? `<p class="text-[12px] text-cyan-300 mt-2">🌟 บ้านนี้เข้าผัง 7 ดาวขโมยโชค${' '}(${A.rob.pals.map(p => LD_DIR[p]).join(' · ')}) ดูวิธีจัดในหน้ากระตุ้นโชค</p>` : ''}
