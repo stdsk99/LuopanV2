@@ -56,7 +56,8 @@ function drawHouseDial(g) {
         if (LA) {
             const d = luckDirAdvice(luckTopicGet(), LA, p, ch.C);
             drawSeg(rTai, rBrn * 0.95, mid - 22.5, mid + 22.5, HOUSE_LUCK_FILL[d.st], 'transparent');
-            if (d.st !== 'norm') drawTxt(d.icon, rBrn * 0.77, mid, '#ffffff', `${baseFontSize * 0.85}px sans-serif`, 'transparent');
+            // ไอคอนอยู่ระหว่างชื่อทิศกับกล่องตัวเลขดาว ตั้งตรงเหมือนตัวเลข
+            if (d.st !== 'norm') { const t = (mid - 90) * Math.PI / 180; ctx.save(); ctx.translate(Math.cos(t) * rBrn * 0.775, Math.sin(t) * rBrn * 0.775); ctx.rotate(upright); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.font = `${baseFontSize}px sans-serif`; ctx.fillText(d.icon, 0, 0); ctx.restore(); }
         } else if (ch) {
             const isWang = ch.mt.g[p] === ch.C || ch.ft.g[p] === ch.C;
             if (ch.an.g[p] === 5) drawSeg(rTai, rBrn, mid - 22.5, mid + 22.5, 'rgba(250,204,21,0.12)', 'transparent');
@@ -65,7 +66,8 @@ function drawHouseDial(g) {
         drawSeg(rTai, rBrn, mid - 22.5, mid + 22.5, 'transparent', 'rgba(239,68,68,0.6)', 3);
         drawTxt(HOUSE_PALACES[p] + ' ' + HOUSE_PALACE_SHORT[p], rBrn * 0.9, mid, '#cbd5e1', `600 ${baseFontSize * 0.5}px Prompt`, 'transparent');
         if (!ch) continue;
-        houseStarBox(rBrn * 0.58, mid, upright, ch.mt.g[p], ch.ft.g[p], ch.base.g[p], ch.an.g[p], ch.C, baseFontSize * 1.35);
+        // โหมดกระตุ้นโชค: กล่องเล็กลงและชิดกลางจาน เพื่อไม่บังไอคอน
+        houseStarBox(rBrn * (LA ? 0.51 : 0.58), mid, upright, ch.mt.g[p], ch.ft.g[p], ch.base.g[p], ch.an.g[p], ch.C, baseFontSize * (LA ? 1.05 : 1.35));
     }
     drawSeg(rBrn * 0.99, rBrn, 0, 360, 'transparent', ringColor, 2);
 
@@ -90,7 +92,7 @@ function houseLuckAdvice(deg) {
     const p = Math.floor(norm360(deg + 22.5) / 45) % 8, d = luckDirAdvice(luckTopicGet(), A, p, ch.C);
     const items = d.items ? ' · ใช้: ' + d.items.items.map(x => x.l).join(' / ') : '';
     const rob = A.rob && A.rob.pals.includes(p) ? ' · 🌟 ทิศของผัง 7 ดาวขโมยโชค: ทำให้โล่งเชื่อมถึงกัน' : '';
-    return { title: `${HOUSE_PALACE_SHORT[p]} · ${d.icon} ${d.label}`, remedy: d.text + items + rob,
+    return { title: `${HOUSE_PALACE_SHORT[p]} · ${d.icon} ${d.label}`, remedy: d.text.replace(' · ช่วงนี้อย่าเริ่มวางหรือติดตั้งของใหม่', '') + items + rob,
         level: { top: 'good', ok: 'good', fix: 'bad', ban: 'fatal', norm: 'normal' }[d.st] };
 }
 // กล่องตัวเลขดาว: ภูเขา (เหลือง) · น้ำ (ฟ้า) · ยุค (เทา) · จรปี (ป้ายเหลือง)

@@ -89,6 +89,29 @@ body.side-layout #manualRotationControl input { max-width: 100%; }
     body.side-layout #statusBadge span, body.side-layout #statusBadge div { font-size: 12px !important; }
     body.side-layout #manualRotationControl label { display: none; }
 }
+/* โหมดกระตุ้นโชค: กล่องกะทัดรัด ไม่บังจาน (ใส่คลาส luck-mode ใน updateStatusBadge) */
+body.luck-mode:not(.side-layout) #degreeBox { display: flex; align-items: center; gap: 8px; }
+body.luck-mode:not(.side-layout) #dirLabel { white-space: nowrap; letter-spacing: 0; }
+body.luck-mode:not(.side-layout) #degreeDisplay #dirAdvice {
+    margin-bottom: 8px; padding-top: 6px; padding-bottom: 6px;
+    max-height: calc(100vh - var(--deg-bottom, 50vh) - 56px - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - var(--deg-bottom, 50dvh) - 56px - env(safe-area-inset-top, 0px));
+}
+body.luck-mode #statusBadge { padding-left: 12px; padding-right: 12px; letter-spacing: 0; }
+@media (max-height: 759px) {
+    body.luck-mode:not(.side-layout) #manualRotationControl label { display: none; }
+    body.luck-mode:not(.side-layout) #statusBadgeWrapper { bottom: calc(clamp(16px, 3vh, 32px) + 24px + env(safe-area-inset-bottom, 0px)); }
+}
+/* จอเตี้ย: ลดตัวหนังสือคำแนะนำเล็กน้อยให้เห็นครบโดยไม่ต้องเลื่อน */
+@media (max-height: 660px) {
+    body.luck-mode #dirAdvice #adviceTitle { font-size: 13px; margin-bottom: 2px; }
+    body.luck-mode #dirAdvice #adviceRemedy { font-size: 10.5px; line-height: 1.2; }
+    body.luck-mode #degreeDisplay #dirAdvice { padding: 4px 8px; }
+}
+body.luck-mode.side-layout .luck-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-height: 480px) {
+    body.luck-mode.side-layout .luck-legend, body.luck-mode.side-layout .luck-long { display: none; }
+}
 /* iPhone จะซูมหน้าจอเองถ้าช่องกรอกตัวอักษรเล็กกว่า 16px */
 @media (max-width: 767px) {
     #sidebar input[type="datetime-local"], #sidebar select { font-size: 16px; }

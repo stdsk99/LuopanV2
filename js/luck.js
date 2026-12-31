@@ -23,7 +23,7 @@ if (house) {
 function renderTopics() {
     $('topics').innerHTML = Object.keys(LUCK_TOPICS).map(k => {
         const t = LUCK_TOPICS[k];
-        return `<button type="button" class="topic" data-t="${k}" aria-pressed="${String(k === TOPIC)}"><span>${t.icon}</span><span class="text-center leading-tight">${t.l}</span></button>`;
+        return `<button type="button" class="topic" data-t="${k}" aria-pressed="${String(k === TOPIC)}"><span>${t.icon}</span><span class="text-center leading-tight">${luckTopicLabel(k)}</span></button>`;
     }).join('');
 }
 $('topics').addEventListener('click', (e) => {
@@ -37,7 +37,7 @@ function gridHtml(A) {
     const f = CH.f.palace, cells = Array(9).fill('');
     for (let k = 0; k < 8; k++) {
         const p = (f + k) % 8, d = luckDirAdvice(TOPIC, A, p, CH.C);
-        cells[RING[k]] = `<button type="button" data-gp="${p}" class="cell w-full" style="${ST_BG[d.st]}"><div class="font-semibold">${DIR_S[p]}<span class="cn text-slate-500"> ${TRI[p]}</span></div>
+        cells[RING[k]] = `<button type="button" data-gp="${p}" class="cell w-full" style="${ST_BG[d.st]}"><div class="font-semibold">${DIR_S[p]}<span class="cn text-slate-500"> ${TRI[p]}</span></div>${p % 2 ? `<div class="text-[10px] leading-tight text-slate-400">${DIR[p]}</div>` : ''}
             <div class="text-[18px] leading-tight">${d.icon}</div></button>`;
     }
     cells[4] = `<div class="cell flex items-center justify-center text-slate-500">กลางบ้าน</div>`;
@@ -62,8 +62,11 @@ function allDirsHtml(A) {
 function dayList(r) {
     const L = luckDays(TOPIC, r.p, CH.C, 60);
     if (!L.length) return `<div class="text-[12px] text-slate-400">ไม่พบวันที่เหมาะใน 60 วันข้างหน้า เลือกวันที่สะดวกได้ แต่เลี่ยงวันที่ดาวจรวันในทิศนี้เป็น 5 หรือ 2</div>`;
-    return `<ul class="space-y-1 text-[12.5px]">${L.map(x => `<li class="flex flex-wrap gap-x-2"><b class="text-white">${TH_DAY[x.d.getDay()]} ${x.d.getDate()} ${TH_MONTH[x.d.getMonth()]} ${x.d.getFullYear() + 543}</b>
-        <span class="text-slate-400">${x.yi.map(y => (LUCK_YI_TH[y] || y) + cn(y)).join(' · ')}</span>${x.good ? '<span class="text-amber-300">⭐ ดาวเดือนหนุน</span>' : ''}</li>`).join('')}</ul>`;
+    const li = (x) => `<li class="flex flex-wrap gap-x-2"><b class="text-white">${TH_DAY[x.d.getDay()]} ${x.d.getDate()} ${TH_MONTH[x.d.getMonth()]} ${x.d.getFullYear() + 543}</b>
+        <span class="text-slate-400">${x.yi.map(y => (LUCK_YI_TH[y] || y) + cn(y)).join(' · ')}</span>${x.good ? '<span class="text-amber-300">⭐ ดาวเดือนหนุน</span>' : ''}</li>`;
+    // แสดง 2 วันใกล้สุด ที่เหลือพับไว้
+    const ul = (a) => `<ul class="space-y-1 text-[12.5px]">${a.map(li).join('')}</ul>`, more = L.slice(2);
+    return ul(L.slice(0, 2)) + (more.length ? `<details class="mt-1"><summary class="cursor-pointer text-[12.5px] text-sky-300 py-1.5">ดูอีก ${more.length} วัน${more.some(x => x.good) ? ' (มีวัน ⭐ ดาวเดือนหนุน)' : ''}</summary>${ul(more)}</details>` : '');
 }
 
 function render() {
@@ -80,14 +83,14 @@ function render() {
             <h2 class="font-bold text-cyan-300 text-[15px]">🌟 บ้านนี้เข้าผัง 7 ดาวขโมยโชค${cn('七星打劫')}</h2>
             <p class="mt-1 text-slate-300">ผังพิเศษที่ดึงโชคได้ต่อเนื่องข้ามยุค ใช้ได้กับบ้านที่ดาวดีคู่อยู่หน้าบ้าน และหน้าบ้านอยู่ในกลุ่มทิศนี้</p>
             <div class="mt-2 rounded-xl bg-slate-950/60 border border-slate-800 p-2.5">
-                <div class="font-semibold text-white">${g.map(p => `${DIR_S[p]}${cn(TRI[p])}`).join(' · ')}</div>
+                <div class="font-semibold text-white">${g.map(p => `${DIR[p]}${cn(TRI[p])}`).join(' · ')}</div>
                 <div class="text-[12px] text-slate-400 mt-0.5">ดาวน้ำ ${A.rob.water.join('-')} (ชุดเดียวกัน)</div>
             </div>
             <ol class="list-decimal pl-5 mt-2 space-y-0.5 text-slate-200">
                 <li>ทำให้ 3 ทิศนี้โล่ง เดินถึงกันได้ ไม่มีผนังทึบหรือของกองขวาง</li>
-                <li>ตั้งน้ำ (น้ำพุหรือตู้ปลา) ที่ทิศหน้าบ้าน ${DIR_S[CH.f.palace]} ซึ่งมีดาวน้ำประจำยุค</li>
+                <li>ตั้งน้ำ (น้ำพุหรือตู้ปลา) ที่ทิศหน้าบ้าน (${DIR[CH.f.palace]}) ซึ่งมีดาวน้ำประจำยุค</li>
                 <li>ประตูหรือทางเข้าหลักควรอยู่ในกลุ่มทิศนี้</li>
-            </ol>${A.rows[CH.f.palace].warn.length ? `<p class="mt-2 text-[12px] text-amber-300">⚠️ ปีนี้ทิศ${DIR_S[CH.f.palace]}มี: ${A.rows[CH.f.palace].warn.join(' · ')} ทำทางให้โล่งได้ แต่เลื่อนการตั้งน้ำหรือติดตั้งของใหม่ไปหลังเปลี่ยนปีฮวงจุ้ย (立春)</p>` : ''}</section>`;
+            </ol>${A.rows[CH.f.palace].warn.length ? `<p class="mt-2 text-[12px] text-amber-300">⚠️ ปีนี้ทิศ${DIR[CH.f.palace]}มี: ${A.rows[CH.f.palace].warn.join(' · ')} ทำทางให้โล่งได้ แต่เลื่อนการตั้งน้ำหรือติดตั้งของใหม่ไปหลังเปลี่ยนปีฮวงจุ้ย (立春)</p>` : ''}</section>`;
     }
     h += `<section class="card p-4">${gridHtml(A)}</section>`;
     if (!A.top.length) h += `<section class="card p-4 text-[13px] text-amber-200">ช่วงนี้ยังไม่มีจุดที่ดาวหนุนเรื่อง${T.l}ชัดเจน ลองเลือกเรื่องอื่น หรือกลับมาดูเดือนหน้า เพราะดาวจรเดือนเปลี่ยนทุกเดือน</section>`;
@@ -105,7 +108,7 @@ function render() {
     h += allDirsHtml(A);
     const bad = A.rows.filter(r => r.warn.length);
     if (bad.length) h += `<section class="card p-4 text-[13px]"><h2 class="font-semibold text-rose-300 mb-1.5">⛔ ทิศที่ไม่ควรเริ่มวางของใหม่ช่วงนี้</h2>
-        <ul class="space-y-1">${bad.map(r => `<li><b class="text-white">${DIR_S[r.p]}</b> <span class="text-slate-400">${r.warn.join(' · ')}</span></li>`).join('')}</ul></section>`;
+        <ul class="space-y-1">${bad.map(r => `<li><b class="text-white">${DIR[r.p]}</b> <span class="text-slate-400">${r.warn.join(' · ')}</span></li>`).join('')}</ul></section>`;
     if (!KUA) h += `<p class="text-[12px] text-slate-400 px-1">ใส่วันเกิดเจ้าของบ้านที่ <a href="home.html#setup" class="underline text-sky-300">ข้อมูลบ้าน</a> เพื่อให้แอปนับทิศดีส่วนตัว (${T.person}) ด้วย</p>`;
     $('content').innerHTML = h;
     document.querySelectorAll('[data-gp]').forEach(b => b.addEventListener('click', () => {

@@ -10,6 +10,8 @@ const LUCK_TOPICS = {
 };
 // เรื่องที่เลือก (จำร่วมทุกหน้า)
 function luckTopicGet() { let t = 'money'; try { t = localStorage.getItem('luopan_luck_topic') || 'money'; } catch (e) {} return LUCK_TOPICS[t] ? t : 'money'; }
+// ชื่อเรื่องที่ตัดบรรทัดได้เฉพาะระหว่างคำ
+function luckTopicLabel(k) { return LUCK_TOPICS[k].l.split(' ').map(w => `<span style="white-space:nowrap">${w}</span>`).join(' '); }
 function luckTopicSet(t) { try { localStorage.setItem('luopan_luck_topic', t); } catch (e) {} }
 // คำ 宜 ที่ใช้ในหน้านี้ (แปลสรุปเอง)
 const LUCK_YI_TH = { '纳财': 'รับทรัพย์', '开市': 'เปิดกิจการ', '交易': 'ซื้อขาย', '立券': 'ทำสัญญา', '祈福': 'ขอพร', '出行': 'เดินทาง', '求医': 'หาหมอ', '治病': 'รักษาโรค', '纳采': 'สู่ขอ', '嫁娶': 'แต่งงาน', '入学': 'เข้าเรียน' };
