@@ -126,6 +126,7 @@ function updateStatusBadge() {
     // ไม่ซ่อนกล่องสถานะอีกต่อไปแม้จะอยู่ในโหมด AR
     els.statusBadge.parentElement.style.display = 'flex';
     els.statusBadge.style.opacity = '1';
+    document.body.classList.toggle('luck-mode', state.viewMode === 'LUCK');
 
     let modeName = "", legendHtml = "", activeDetails = [];
     if (state.calc && state.calc.timeBazi) {
@@ -162,10 +163,10 @@ function updateStatusBadge() {
     }
     else if (state.viewMode === 'LUCK') {
         // โหมดกระตุ้นโชค (js/luck-core.js + js/flyingstar.js)
-        const t = luckTopicGet(), T = LUCK_TOPICS[t];
-        modeName = `<span class="text-yellow-400 font-bold text-[clamp(14px,3.5vmin,24px)]">✨ โหมด: กระตุ้นโชค · ${T.icon} ${T.l}</span><span class="text-[clamp(11px,2.8vmin,18px)] text-slate-300 font-normal mt-0.5 block">${house ? 'ดาวบ้าน + ดาวจรปี/เดือน + ทิศดีของเจ้าของบ้าน' : 'ยังไม่ได้บันทึกทิศบ้าน'}</span>`;
-        legendHtml = `<div class="flex flex-wrap justify-center items-center gap-1.5 mt-1.5 pt-1.5 border-t border-slate-700/80 text-[clamp(11px,2.8vmin,16px)]">${Object.keys(LUCK_TOPICS).map(k => `<button onclick="houseLuckTopic('${k}')" class="rounded-full px-2.5 py-1 border ${k === t ? 'bg-yellow-500 text-slate-900 border-yellow-500 font-semibold' : 'bg-slate-800 text-slate-200 border-slate-600'}">${LUCK_TOPICS[k].icon} ${LUCK_TOPICS[k].l.split(' ')[0]}</button>`).join('')}<a href="luck.html" class="rounded-full px-2.5 py-1 bg-indigo-600 text-white">วันดีเริ่มวาง →</a></div>
-            <div class="flex flex-wrap justify-center gap-2 mt-1 text-[clamp(10px,2.5vmin,14px)] text-slate-300"><span>🥇 จุดเด่น</span><span>✅ กระตุ้นได้</span><span>🛡️ ควรแก้</span><span>⛔ ห้ามเริ่มติดตั้ง</span><span class="text-cyan-300">▬ 7 ดาวขโมยโชค</span></div>`;
+        const t = luckTopicGet(), rob = house && luckRobbery(houseCurrentChart());
+        modeName = `<div class="flex items-center justify-between gap-2"><span class="text-yellow-400 font-bold text-[clamp(13px,3.3vmin,22px)]">✨ กระตุ้นโชค</span><a href="luck.html" class="rounded-full px-3 py-1.5 bg-indigo-600 text-white font-normal text-[clamp(11px,2.8vmin,16px)] whitespace-nowrap">วันดี<span class="luck-long">เริ่มวาง</span> →</a></div>`;
+        legendHtml = `<div class="luck-topics grid grid-cols-4 gap-1.5 mt-1.5 text-[clamp(11px,2.8vmin,16px)]">${Object.keys(LUCK_TOPICS).map(k => `<button onclick="houseLuckTopic('${k}')" aria-pressed="${k === t}" class="rounded-full px-1 py-1.5 border whitespace-nowrap ${k === t ? 'bg-yellow-500 text-slate-900 border-yellow-500 font-semibold' : 'bg-slate-800 text-slate-200 border-slate-600'}">${LUCK_TOPICS[k].icon} ${LUCK_TOPICS[k].l.split(' ')[0]}</button>`).join('')}</div>
+            <div class="luck-legend flex flex-wrap justify-center gap-x-2 mt-1.5 text-[clamp(10px,2.5vmin,14px)] leading-tight text-slate-300">${house ? `<span>🥇 จุดเด่น</span><span>✅ ได้</span><span>🛡️ ควรแก้</span><span>⛔ ห้ามเริ่ม</span>${rob ? '<span class="text-cyan-300">▬ 7 ดาวขโมยโชค</span>' : ''}` : 'ยังไม่ได้บันทึกทิศบ้าน'}</div>`;
     }
     els.statusBadge.innerHTML = `<div class="flex flex-col text-yellow-500">${modeName}</div>${legendHtml}`;
 }
