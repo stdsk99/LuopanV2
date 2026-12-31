@@ -45,8 +45,8 @@ function grid9(s, label) {
 function render() {
     const rec = housesActiveRec() || { name: 'บ้าน' };
     if (!house) { $('doc').innerHTML = `<section class="page"><h2>ยังไม่มีข้อมูลทิศบ้าน</h2><p>วัดทิศหน้าบ้านและใส่ปีที่สร้างก่อน แล้วกลับมาที่หน้านี้</p></section>`; return; }
-    const year = getExactPillars(new Date()).solarYear;
-    const s = houseSummary(house.facing, housePeriod(), year, simpleOwnerKua());
+    const year = annualYearOf(new Date());
+    const s = houseSummary(house.facing, housePeriod(), year, simpleOwnerKua(), getExactPillars(new Date()).solarYear);
     const ch = s.ch, f = ch.f, today = new Date();
     document.title = `รายงานฮวงจุ้ย - ${rec.name}`;
     let n = 0, h = ''; USED = [];
@@ -121,6 +121,7 @@ function render() {
     });
     // 5. ปีนี้ + ทิศดีของเจ้าของ
     h += `<section class="page"><h2>ปีนี้ ${s.year + 543} (${s.year})</h2>
+        <div class="muted">นับปีใหม่ที่${yearStart() === 'dongzhi' ? 'ตังจี่ (冬至 ราว 22 ธ.ค.)' : 'ลิบชุง (立春 ราว 4 ก.พ.)'}</div>
         <h3 class="bad">ทิศที่ต้องระวัง</h3>${s.yearBad.map(y => `<div class="row" style="break-inside:avoid"><div>⚠️</div><div><b>${SIMPLE_PAL_TH[y.p]}</b> · ${y.title}${cn(y.cn)}<div class="muted">${y.t}</div>${y.fix ? remInline(y.fix.items) : ''}</div></div>`).join('')}
         <h3 class="good" style="margin-top:10px">ทิศเสริมโชค</h3>${s.yearGood.map(y => `<div class="row" style="break-inside:avoid"><div>✨</div><div><b>${SIMPLE_PAL_TH[y.p]}</b> · ${y.title}${cn(y.cn)}${remInline(y.fix.items)}</div></div>`).join('')}
         ${s.person ? `<h2 style="margin-top:16px">ทิศดีของเจ้าของบ้าน</h2><div class="muted">เลข Kua ${s.person.kua}${cn(PERSON_KUA_TRIGRAM[s.person.kua])} · กลุ่มทิศ${s.person.east ? 'ตะวันออก' : 'ตะวันตก'}</div>

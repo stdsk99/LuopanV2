@@ -22,8 +22,8 @@ function houseWaterGuide(ch, facing) {
     if (ling) add(ling.pal, 'w', 2, `零神 ทิศนอกบ้านควรมีน้ำ/ที่ต่ำ (ยุค ${C})`, '零神');
     if (zheng) add(zheng.pal, 'm', 2, `正神 ทิศนอกบ้านควรสูง (ยุค ${C})`, '正神');
     if (!rb.none) {
-        add(palOfDeg(rb.water.mid), 'w', 1, `ทิศน้ำ 7 ดาวขโมยโชค (${rb.water.a.toFixed(1)}°–${rb.water.b.toFixed(1)}°)`, '七星打劫');
-        add(palOfDeg(rb.dragon.mid), 'm', 1, `ทิศมังกร 7 ดาวขโมยโชค (${rb.dragon.a.toFixed(1)}°–${rb.dragon.b.toFixed(1)}°)`, '七星打劫');
+        add(palOfDeg(rb.water.mid), 'w', 1, `ทิศน้ำ 7 ดาวขโมยโชค แบบ 64 ข่วย (${rb.water.a.toFixed(1)}°–${rb.water.b.toFixed(1)}°)`, '七星打劫');
+        add(palOfDeg(rb.dragon.mid), 'm', 1, `ทิศมังกร 7 ดาวขโมยโชค แบบ 64 ข่วย (${rb.dragon.a.toFixed(1)}°–${rb.dragon.b.toFixed(1)}°)`, '七星打劫');
     }
     // ทิศที่มีทั้งเหตุผลฝั่งน้ำและฝั่งสูง: ใกล้บ้านโล่ง/มีน้ำ ไกลออกไปมีที่สูง (หรือในบ้านแบ่งมุม)
     rows.forEach(r => { if (r.water > 0 && r.mount > 0) r.both = 'ทิศนี้มีทั้งเหตุผลให้มีน้ำและให้สูง: ใกล้บ้านให้โล่งหรือมีน้ำ ไกลออกไปให้มีตึกหรือที่สูง'; if (r.water < 0) r.water = 0; });

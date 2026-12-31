@@ -12,7 +12,7 @@ function houseCurrentChart() {
 // ---------- โหมดกระตุ้นโชค (สูตรใน js/luck-core.js) ----------
 function houseLuckA(ch) {
     const tb = state.calc.timeBazi; if (!ch || !tb) return null;
-    return luckAnalyze(luckTopicGet(), ch, houseMonthStar(tb.year, tb.month), ((tb.solarYear - 4) % 12 + 12) % 12, simpleOwnerKua());
+    return luckAnalyze(luckTopicGet(), ch, houseMonthStar(tb.year, tb.month), state.calc.annualZhi, simpleOwnerKua());
 }
 function houseLuckTopic(t) { luckTopicSet(t); updateStatusBadge(); draw2DTexture(); updateAdviceBox(state.currentDegree); }
 const HOUSE_LUCK_FILL = { top: 'rgba(234,179,8,0.45)', ok: 'rgba(22,163,74,0.28)', fix: 'rgba(194,65,12,0.3)', ban: 'rgba(190,18,60,0.38)', norm: 'transparent' };
@@ -91,7 +91,7 @@ function houseLuckAdvice(deg) {
     if (!A) return { title: 'ยังไม่ได้บันทึกทิศบ้าน', remedy: 'หันเข็มทิศออกหน้าบ้าน แล้วบันทึกทิศบ้านก่อน', level: 'normal' };
     const p = Math.floor(norm360(deg + 22.5) / 45) % 8, d = luckDirAdvice(luckTopicGet(), A, p, ch.C);
     const items = d.items ? ' · ใช้: ' + d.items.items.map(x => x.l).join(' / ') : '';
-    const rob = A.rob && A.rob.pals.includes(p) ? ' · 🌟 ทิศของผัง 7 ดาวขโมยโชค: ทำให้โล่งเชื่อมถึงกัน' : '';
+    const rob = A.rob && A.rob.pals.includes(p) ? ' · 🌟 ทิศของผัง 7 ดาวขโมยโชค แบบดาวเหิน: ทำให้โล่งเชื่อมถึงกัน' : '';
     return { title: `${HOUSE_PALACE_SHORT[p]} · ${d.icon} ${d.label}`, remedy: d.text.replace(' · ช่วงนี้อย่าเริ่มวางหรือติดตั้งของใหม่', '') + items + rob,
         level: { top: 'good', ok: 'good', fix: 'bad', ban: 'fatal', norm: 'normal' }[d.st] };
 }
@@ -260,6 +260,7 @@ function houseSaveFacing(deg) {
     houseLockDial();
     houseRefresh();
 }
+window.onYearStart = () => { calculateAll(); draw2DTexture(); updateStatusBadge(); updateAdviceBox(state.currentDegree); houseRefresh(); };
 function houseRefresh() {
     houseUpdateInfo();
     renderHousePanel();

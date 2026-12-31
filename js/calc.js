@@ -18,6 +18,17 @@ function solarYearOf(date, yearBranchFromBazi) {
 
 
 
+// ---------- ปีของดาวจรปี / ไท้ส่วย / ทิศแตก / ทิศอสูร ----------
+// ตัวเลือก luopan_yearstart: lichun = เปลี่ยนปีที่ 立春 (ค่าเริ่มต้น) · dongzhi = เปลี่ยนปีที่ 冬至 (ปลาย ธ.ค. นับเป็นปีถัดไป)
+// ดาวเดือน การเปลี่ยนยุค เสาปีเกิด และเลข Kua ใช้ 立春 เสมอ ไม่ขึ้นกับตัวเลือกนี้
+function yearStart() { try { return localStorage.getItem('luopan_yearstart') === 'dongzhi' ? 'dongzhi' : 'lichun'; } catch (e) { return 'lichun'; } }
+function yearStartSet(v) { try { localStorage.setItem('luopan_yearstart', v); } catch (e) {} }
+function annualYearOf(date, mode) {
+    if ((mode || yearStart()) !== 'dongzhi') return getExactPillars(date).solarYear;
+    const y = date.getFullYear();
+    return date.getMonth() === 11 && sunLongitude(date) >= 270 ? y + 1 : y;
+}
+
 function getManualDayPillar(dt) {
     const y = dt.getFullYear();
     const m = dt.getMonth() + 1;
@@ -119,12 +130,14 @@ function calculateAll() {
         return { clash, ssStart, ssEnd, ssName };
     };
     
+    state.calc.annualYear = annualYearOf(state.date);
+    state.calc.annualZhi = ((state.calc.annualYear - 4) % 12 + 12) % 12;
     ['year', 'month', 'day', 'hour'].forEach(p => { 
-        state.calc.afflictions[p] = getAffliction(state.calc.timeBazi[p]); 
+        state.calc.afflictions[p] = getAffliction(p === 'year' ? state.calc.annualZhi : state.calc.timeBazi[p]); 
     });
 
-    // ปีของดาวจรรายปี เปลี่ยนที่เวลา 立春 จริง (ตรงกับเสาปีของ Lunar.js)
-    const actualYear = state.calc.timeBazi.solarYear;
+    // ปีของดาวจรรายปี ตามตัวเลือก 立春/冬至
+    const actualYear = state.calc.annualYear;
 
     let centerStar = 3 - ((actualYear - 2024) % 9); 
     while (centerStar <= 0) centerStar += 9;

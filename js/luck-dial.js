@@ -88,7 +88,7 @@ function ldRender() {
         <div class="flex flex-wrap justify-center gap-3 text-[11px] text-slate-400 mt-1"><span style="color:#fde047">■ จุดกระตุ้น</span><span style="color:#4ade80">■ กระตุ้นได้</span><span style="color:#fb923c">■ ควรแก้</span><span style="color:#fb7185">■ ห้ามเริ่มติดตั้ง</span>${A.rob ? '<span style="color:#22d3ee">■ ผัง 7 ดาวขโมยโชค</span>' : ''}</div>
         <p id="ldMsg" class="text-center text-[12px] text-amber-300 min-h-[1em]"></p>
         <div id="ldDetail" class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-[13px] text-slate-300" aria-live="polite"></div>
-        ${A.rob ? `<p class="text-[12px] text-cyan-300 mt-2">🌟 บ้านนี้เข้าผัง 7 ดาวขโมยโชค${' '}(${A.rob.pals.map(p => LD_DIR[p]).join(' · ')}) ดูวิธีจัดในหน้ากระตุ้นโชค</p>` : ''}
+        ${A.rob ? `<p class="text-[12px] text-cyan-300 mt-2">🌟 บ้านนี้เข้าผัง 7 ดาวขโมยโชค แบบดาวเหิน${' '}(${A.rob.pals.map(p => LD_DIR[p]).join(' · ')}) ดูวิธีจัดในหน้ากระตุ้นโชค</p>` : ''}
         <a href="luck.html" class="block text-center mt-3 text-[13px] font-semibold rounded-xl py-2.5" style="background:#a16207;color:#fff">✨ เปิดหน้ากระตุ้นโชคเต็ม →</a>`;
     LD.el.querySelectorAll('[data-ldt]').forEach(b => b.addEventListener('click', () => { LD.topic = b.dataset.ldt; luckTopicSet(LD.topic); ldRender(); if (LD.onTopic) LD.onTopic(LD.A); }));
     LD.el.querySelectorAll('[data-ldv]').forEach(b => b.addEventListener('click', () => ldSetView(b.dataset.ldv)));

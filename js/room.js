@@ -12,8 +12,8 @@ let D = furnLoad(), CH = null, SEL = null, LIVE = null, LABEL = () => '';
 if (APP_MODE === 'pro') document.querySelector('a[data-back]').href = 'index.html';
 if (!house) $('noHouse').classList.remove('hidden');
 else {
-    const y = getExactPillars(new Date()).solarYear;
-    CH = houseChart(house.facing, housePeriod(), wrap9((2000 - y) % 9), houseCurrentPeriod(y));
+    const y = annualYearOf(new Date());
+    CH = houseChart(house.facing, housePeriod(), wrap9((2000 - y) % 9), houseCurrentPeriod(getExactPillars(new Date()).solarYear));
 }
 const saveD = () => { if (!furnSave(D)) alert('บันทึกไม่ได้ พื้นที่เก็บข้อมูลเต็ม'); };
 

@@ -59,9 +59,10 @@ function simplePalace(ch, p, kua) {
     return r;
 }
 
-// สรุปทั้งบ้าน: house = { facing }, period = ยุคผัง, year = ปีฮวงจุ้ย, kua = เลข Kua เจ้าของ (ไม่มี = 0)
-function houseSummary(facing, period, year, kua) {
-    const C = houseCurrentPeriod(year);
+// สรุปทั้งบ้าน: house = { facing }, period = ยุคผัง, year = ปีของดาวจรปี (annualYearOf), kua = เลข Kua เจ้าของ (ไม่มี = 0)
+// pYear = ปีที่ใช้หายุคปัจจุบัน (เปลี่ยนที่ 立春 เสมอ)
+function houseSummary(facing, period, year, kua, pYear) {
+    const C = houseCurrentPeriod(pYear || year);
     const annual = wrap9((2000 - year) % 9);
     const ch = houseChart(facing, period, annual, C);
     const pals = [0, 1, 2, 3, 4, 5, 6, 7].map(p => simplePalace(ch, p, kua));
