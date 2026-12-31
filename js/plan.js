@@ -30,12 +30,12 @@ const owner = {
 let calcNow = null; // { chart, kua, annualYear, P = ยุคของผังบ้าน, C = ยุคปัจจุบัน }
 function computeAll() {
     const now = getExactPillars(new Date());
-    const y = now.solarYear;
+    const y = annualYearOf(new Date());
     let annual = 3 - ((y - 2024) % 9); while (annual <= 0) annual += 9; while (annual > 9) annual -= 9;
     const pb = getExactPillars(new Date(owner.birth));
     const kua = personKuaOf(pb.solarYear, owner.gender);
     // ดาวรุ่ง/ถอย เทียบกับยุคปัจจุบันตามวันที่ (เหมือน APK F04) ส่วนสภาพผังเทียบกับยุคของผังบ้าน
-    const C = houseCurrentPeriod(y);
+    const C = houseCurrentPeriod(now.solarYear);
     const chart = house ? houseChart(house.facing, housePeriod(), annual, C) : null;
     // ดาวจรเดือน (ใช้ตรวจกลุ่มดาวพิเศษ)
     const month = houseFly(houseMonthStar(now.year, now.month), true);
@@ -396,7 +396,7 @@ function robberyBox() {
            <div><span class="text-green-400">ทิศมังกร</span> ${dir(rb.dragon)}<br><span class="text-slate-300">ควรมีที่สูง ตึก หรือแนวพิงที่มั่นคง</span></div>`;
     return `<details class="text-[12px] rounded-lg px-3 py-2 border border-cyan-800/70 bg-cyan-950/20"><summary class="cursor-pointer text-cyan-200"><b>7 ดาวขโมยโชค</b> <b class="cn-char">七星打劫</b> (สาย 64 ข่วย)</summary>
         <div class="mt-1.5 space-y-1"><div class="text-slate-400">ข่วยประตูหน้าบ้าน ${houseGuaName(rb.door.kw)}</div>${body}
-        <div class="text-[10px] text-slate-500">ดึงพลังจากทิศดังกล่าวเข้าบ้านล่วงหน้า · สูตรตามแอป ฮวงจุ้ย 64 ข่วย (F07) เป็นคนละแบบกับ 七星打劫 ของดาวเหิน</div></div></details>`;
+        <div class="text-[10px] text-slate-500">ดึงพลังจากทิศดังกล่าวเข้าบ้านล่วงหน้า · 7 ดาวขโมยโชค แบบ 64 ข่วย (คนละวิชากับแบบดาวเหิน)</div></div></details>`;
 }
 function renderRooms(cells) {
     $('floorLabel').textContent = '· ' + floor().name;

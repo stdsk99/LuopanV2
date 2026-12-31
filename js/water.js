@@ -9,9 +9,9 @@ const PERSON_DIR_TH_LOCAL = ['เหนือ', 'ตะวันออกเฉ�
 if (!house) {
     $('content').innerHTML = `<section class="card p-5 text-center text-[14px]">ยังไม่ได้บันทึกทิศบ้าน<br><a href="home.html" class="inline-block mt-3 text-sky-300 underline">ใส่ข้อมูลบ้านก่อน →</a></section>`;
 } else {
-    // ปีฮวงจุ้ยเปลี่ยนที่เวลา 立春 จริง (ตรงกับ APK และหน้าอื่น)
-    const fy = getExactPillars(new Date()).solarYear;
-    const ch = houseChart(house.facing, housePeriod(), wrap9((2000 - fy) % 9), houseCurrentPeriod(fy));
+    // ปีของดาวจรปีตามตัวเลือก 立春/冬至 · ยุคเปลี่ยนที่ 立春 เสมอ
+    const fy = annualYearOf(new Date());
+    const ch = houseChart(house.facing, housePeriod(), wrap9((2000 - fy) % 9), houseCurrentPeriod(getExactPillars(new Date()).solarYear));
     const G = houseWaterGuide(ch, house.facing);
     render(ch, G);
 }

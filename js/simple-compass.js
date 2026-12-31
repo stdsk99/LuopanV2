@@ -10,7 +10,7 @@ const STATE_ICON = { good: '✅', bad: '⚠️', mid: '' };
 let target = null, shown = null;           // องศาเป้าหมายจากเซนเซอร์ และองศาที่แสดง (ค่อย ๆ ขยับเข้าหา)
 let active = false, gotAbs = false, lastAt = 0, absSensor = null;
 let SUM = null, measured = false;   // measured = ได้ค่าจากเซนเซอร์หรือผู้ใช้เลื่อนเองแล้ว
-try { if (house) SUM = houseSummary(house.facing, housePeriod(), getExactPillars(new Date()).solarYear, simpleOwnerKua()); } catch (e) { SUM = null; }
+try { if (house) SUM = houseSummary(house.facing, housePeriod(), annualYearOf(new Date()), simpleOwnerKua(), getExactPillars(new Date()).solarYear); } catch (e) { SUM = null; }
 
 // ---------- วาดจาน (ครั้งเดียว แล้วหมุนทั้งกลุ่ม) ----------
 const P = (r, b) => { const a = b * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; };
@@ -125,7 +125,7 @@ $('saveBtn').addEventListener('click', () => {
     house = { facing, year: hadYear ? house.year : new Date().getFullYear(), period: house && house.period ? house.period : 'auto', savedAt: Date.now() };
     houseSave();
     stop();
-    try { SUM = houseSummary(house.facing, housePeriod(), getExactPillars(new Date()).solarYear, simpleOwnerKua()); } catch (e) {}
+    try { SUM = houseSummary(house.facing, housePeriod(), annualYearOf(new Date()), simpleOwnerKua(), getExactPillars(new Date()).solarYear); } catch (e) {}
     drawDial(); render(facing); shown = target = facing;
     const ln = houseDownLine(facing);
     $('msg').innerHTML = `✔ บันทึกทิศหน้าบ้าน ${facing.toFixed(1)}° แล้ว${ln ? ` <span class="text-rose-300">(ตกเส้นอันตราย ควรวัดซ้ำ)</span>` : ''}<br>` +

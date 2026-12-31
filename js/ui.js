@@ -88,7 +88,7 @@ function updateUI() {
         if (!state.toggles[k]) return;
         const aff = state.calc.afflictions[k];
         const label = k==='year'?'ปี':k==='month'?'เดือน':k==='day'?'วัน':'ยาม';
-        const currentBranchIdx = state.calc.timeBazi[k];
+        const currentBranchIdx = k === 'year' ? state.calc.annualZhi : state.calc.timeBazi[k];
         const bName = zhiData[currentBranchIdx].th; 
         
         const clashBranchData = zhiData[aff.clash];
@@ -130,7 +130,7 @@ function updateStatusBadge() {
 
     let modeName = "", legendHtml = "", activeDetails = [];
     if (state.calc && state.calc.timeBazi) {
-        if (state.toggles.year) activeDetails.push(`ปี${zhiData[state.calc.timeBazi.year].th}`);
+        if (state.toggles.year) activeDetails.push(`ปี${zhiData[state.calc.annualZhi].th}`);
         if (state.toggles.month) activeDetails.push(`เดือน${zhiData[state.calc.timeBazi.month].th}`);
         if (state.toggles.day) activeDetails.push(`วัน${zhiData[state.calc.timeBazi.day].th}`);
         if (state.toggles.hour) activeDetails.push(`ยาม${zhiData[state.calc.timeBazi.hour].th}`);
@@ -148,12 +148,12 @@ function updateStatusBadge() {
         modeName = `<span class="text-yellow-400 font-bold text-[clamp(14px,3.5vmin,24px)]">โหมด: แสดงทิศร้ายกาลเวลา</span><span class="text-[clamp(11px,2.8vmin,18px)] text-slate-300 font-normal mt-0.5 block">${activeText}</span>`;
         legendHtml = `<div class="flex justify-center gap-4 mt-2 pt-1.5 border-t border-slate-700/80 text-[clamp(12px,3vmin,20px)]"><span class="flex items-center gap-1.5 text-red-400"><span class="w-3 h-3 md:w-4 md:h-4 bg-red-600 rounded-sm"></span>ทิศแตก(ชง)</span><span class="flex items-center gap-1.5 text-orange-400"><span class="w-4 h-1.5 md:w-6 md:h-2 bg-orange-500 rounded-full"></span>ทิศอสูร</span></div>`;
     } else if (state.viewMode === 'STARS') {
-        modeName = `<span class="text-blue-400 font-bold text-[clamp(14px,3.5vmin,24px)]">โหมด: ดาวเหินประจำปี</span><span class="text-[clamp(11px,2.8vmin,18px)] text-slate-300 font-normal mt-0.5 block">(ปี${state.calc.timeBazi.solarYear} นับจาก 立春)</span>`;
+        modeName = `<span class="text-blue-400 font-bold text-[clamp(14px,3.5vmin,24px)]">โหมด: ดาวเหินประจำปี</span><span class="text-[clamp(11px,2.8vmin,18px)] text-slate-300 font-normal mt-0.5 block">(ปี${state.calc.annualYear} นับจาก ${yearStart() === 'dongzhi' ? '冬至' : '立春'})</span>`;
         legendHtml = `<div class="flex justify-center gap-3 mt-2 pt-1.5 border-t border-slate-700/80 text-[clamp(12px,3vmin,20px)]"><span class="flex items-center gap-1 text-emerald-400">⭐มงคล</span><span class="flex items-center gap-1 text-red-400">⭐ร้าย</span><span class="flex items-center gap-1 text-yellow-400">⭐วิบัติ</span></div>`;
     } else if (state.viewMode === 'HOUSE') {
         // โหมดดาวเหินของบ้าน (js/flyingstar.js)
         const hf = house ? houseMountainOf(house.facing) : null;
-        const sub = house ? `หัน <span class="cn-char">${HOUSE_M24[hf.m]}</span> ${house.facing.toFixed(1)}° · นั่ง <span class="cn-char">${HOUSE_M24[houseMountainOf(house.facing + 180).m]}</span> · ดาวจรปี ${state.calc.timeBazi.solarYear}` : 'ยังไม่ได้บันทึกทิศบ้าน';
+        const sub = house ? `หัน <span class="cn-char">${HOUSE_M24[hf.m]}</span> ${house.facing.toFixed(1)}° · นั่ง <span class="cn-char">${HOUSE_M24[houseMountainOf(house.facing + 180).m]}</span> · ดาวจรปี ${state.calc.annualYear}` : 'ยังไม่ได้บันทึกทิศบ้าน';
         modeName = `<span class="text-blue-400 font-bold text-[clamp(14px,3.5vmin,24px)]">⭐ โหมด: ดาวเหินของบ้าน · ยุค ${housePeriod()}</span><span class="text-[clamp(11px,2.8vmin,18px)] text-slate-300 font-normal mt-0.5 block">${sub}</span>`;
         // ปุ่มวัดทิศอยู่แถวเดียวกับคำอธิบายสี เพื่อลดความสูงของกล่อง
         const btn = (houseMeasuring && state.isCompassActive)

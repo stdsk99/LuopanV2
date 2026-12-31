@@ -15,8 +15,8 @@ if (APP_MODE === 'pro') document.querySelector('a[data-back]').href = 'index.htm
 
 let CH = null, MC = 0, YZ = 0, KUA = 0;
 if (house) {
-    const px = getExactPillars(new Date()), y = px.solarYear;
-    CH = houseChart(house.facing, housePeriod(), wrap9((2000 - y) % 9), houseCurrentPeriod(y));
+    const px = getExactPillars(new Date()), y = annualYearOf(new Date());
+    CH = houseChart(house.facing, housePeriod(), wrap9((2000 - y) % 9), houseCurrentPeriod(px.solarYear));
     MC = houseMonthStar(px.year, px.month); YZ = ((y - 4) % 12 + 12) % 12; KUA = simpleOwnerKua();
 }
 
@@ -80,7 +80,7 @@ function render() {
     if (A.rob) {
         const g = A.rob.pals;
         h += `<section class="card p-4 text-[13px]" style="border-color:#0e7490;background:linear-gradient(135deg,#082f49,#0f172a)">
-            <h2 class="font-bold text-cyan-300 text-[15px]">🌟 บ้านนี้เข้าผัง 7 ดาวขโมยโชค${cn('七星打劫')}</h2>
+            <h2 class="font-bold text-cyan-300 text-[15px]">🌟 บ้านนี้เข้าผัง 7 ดาวขโมยโชค แบบดาวเหิน${cn('七星打劫')}</h2>
             <p class="mt-1 text-slate-300">ผังพิเศษที่ดึงโชคได้ต่อเนื่องข้ามยุค ใช้ได้กับบ้านที่ดาวดีคู่อยู่หน้าบ้าน และหน้าบ้านอยู่ในกลุ่มทิศนี้</p>
             <div class="mt-2 rounded-xl bg-slate-950/60 border border-slate-800 p-2.5">
                 <div class="font-semibold text-white">${g.map(p => `${DIR[p]}${cn(TRI[p])}`).join(' · ')}</div>

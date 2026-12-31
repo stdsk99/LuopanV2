@@ -10,7 +10,7 @@ const V_TEXT = { good: '✅ ดี', warn: '⚠️ พอใช้', bad: '❌ �
 const R_ICON = { ok: '<span class="text-emerald-400 font-bold">✓</span>', warn: '<span class="text-amber-300 font-bold">!</span>', bad: '<span class="text-rose-400 font-bold">✗</span>' };
 
 let D = furnLoad(), SUM = null, EDIT = null, CUR = { facing: null, pal: null };
-try { if (house) SUM = houseSummary(house.facing, housePeriod(), getExactPillars(new Date()).solarYear, simpleOwnerKua()); } catch (e) { SUM = null; }
+try { if (house) SUM = houseSummary(house.facing, housePeriod(), annualYearOf(new Date()), simpleOwnerKua(), getExactPillars(new Date()).solarYear); } catch (e) { SUM = null; }
 if (!house) $('noHouse').classList.remove('hidden');
 if (APP_MODE === 'pro') document.querySelector('a[data-back]').href = 'index.html';
 

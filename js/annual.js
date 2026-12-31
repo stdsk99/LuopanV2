@@ -1,5 +1,5 @@
 // หน้าผังพลังประจำปี (annual.html): ดาวจรปี 9 ทิศ + ทิศอสูร/ไท้ส่วย/ทิศแตก + ของเสริม/แก้ในแต่ละช่อง
-// ตำแหน่งดาวใช้สูตรเดียวกับ APK หล่อแก (ดาวปี = (2000 − ปี) mod 9, ค่าชดเชยวัง N+5 NE+3 …) เปลี่ยนปีที่ 立春
+// ตำแหน่งดาวใช้สูตรเดียวกับ APK หล่อแก (ดาวปี = (2000 − ปี) mod 9, ค่าชดเชยวัง N+5 NE+3 …) เปลี่ยนปีตามตัวเลือก 立春/冬至
 // ความหมายและของเสริมเขียนสรุปเองจากหลักตำรา (ของเสริมทิศหลักตรงกับเอกสารของเจ้าของปี 2569)
 
 const PAL = ['N','NE','E','SE','S','SW','W','NW'];
@@ -26,7 +26,8 @@ const ZHI_TH = ['ชวด','ฉลู','ขาล','เถาะ','มะโร
 const M24 = ['壬','子','癸','丑','艮','寅','甲','卯','乙','辰','巽','巳','丙','午','丁','未','坤','申','庚','酉','辛','戌','乾','亥'];
 
 // ---------- สถานะ ----------
-const NOW_YEAR = getExactPillars(new Date()).solarYear;  // ปีฮวงจุ้ยปัจจุบัน
+const NOW_YEAR = annualYearOf(new Date());  // ปีฮวงจุ้ยปัจจุบัน ตามตัวเลือก 立春/冬至
+document.getElementById('yearFrom').textContent = yearStart() === 'dongzhi' ? 'ตังจี่ (冬至)' : 'ลิบชุง (立春)';
 let YEAR = NOW_YEAR, ROT = 0, heading = null;
 let MODE = 'y';            // y = ดาวปี, m = ดาวเดือน, d = ดาววัน
 let DATE = new Date();     // วันที่สำหรับโหมดเดือน/วัน
@@ -111,7 +112,7 @@ function render() {
       gzTitle,
       `ดาวกลาง <b class="text-yellow-300">${center}</b>`,
       `ยุค <b class="text-yellow-300">${PERIOD}</b> (${housePeriodRange(PERIOD).join('–')})`,
-      MODE === 'y' ? `เปลี่ยนปีที่ 立春 4 ก.พ.` : MODE === 'm' ? `เดือนเปลี่ยนที่สารทต้นเดือน (節)` : extra
+      MODE === 'y' ? (yearStart() === 'dongzhi' ? 'เปลี่ยนปีที่ 冬至 ราว 22 ธ.ค.' : 'เปลี่ยนปีที่ 立春 4 ก.พ.') : MODE === 'm' ? `เดือนเปลี่ยนที่สารทต้นเดือน (節)` : extra
     ].map(t => `<span class="bg-slate-800 border border-slate-700 rounded-full px-2.5 py-1">${t}</span>`).join('');
     const pi = (deg) => Math.round(((deg % 360) + 360) % 360 / 45) % 8;
     document.getElementById('summary').innerHTML = `

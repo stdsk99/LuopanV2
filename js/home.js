@@ -94,6 +94,7 @@ function selectPal(p) {
     $('palDetail').innerHTML = detailHtml(p);
 }
 
+window.onYearStart = () => renderSummary();
 function renderSummary() {
     const box = $('summary');
     if (!house) {
@@ -108,8 +109,8 @@ function renderSummary() {
         $('setup').open = true;
         return;
     }
-    const year = getExactPillars(new Date()).solarYear;
-    const s = SUM = houseSummary(house.facing, housePeriod(), year, ownerKua());
+    const year = annualYearOf(new Date());
+    const s = SUM = houseSummary(house.facing, housePeriod(), year, ownerKua(), getExactPillars(new Date()).solarYear);
     const ch = s.ch, f = ch.f;
     // ---------- 1. ดาว ----------
     let h = `<section class="card p-4" aria-labelledby="hRate">
