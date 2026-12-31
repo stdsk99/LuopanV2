@@ -2,7 +2,7 @@
 // ไม่มีโค้ดที่ผูกกับหน้าจอ: ข้อมูล สูตร และทิศบ้านที่บันทึกไว้ (localStorage: luopan_house)
 // ดาวเหินของบ้าน (玄空飛星 下卦): ผังดาวภูเขา/ดาวน้ำตามทิศนั่ง-หันและยุคที่สร้าง
 // ตรวจกับตาราง StarTab ของแอปต้นแบบ (APK Thai_F12_LuoPan) แล้ว ตรงกันครบ 9 ยุค × 24 ภูเขา (คอลัมน์มาตรฐาน)
-// ผังทดแทน (替卦) เป็นตัวเลือก (luopan_tigua) ใช้เมื่อทิศอยู่ริมภูเขา ≤ 3° ตามแอป F04 · ตรงตาราง StarOP 212/216 อีก 4 ผังใช้ค่าตาม APK
+// ผังทดแทน (替卦) เป็นตัวเลือก (luopan_tigua) ใช้เมื่อทิศอยู่ริมภูเขา ≤ 3° ตามแอป F04 · ใช้ค่าตามสูตรทั้งหมด · ตาราง StarOP ของ APK ตรงกับสูตร 212/216 ผัง อีก 4 ผังน่าจะพิมพ์ผิด จึงไม่ใช้
 
 // ---------- ข้อมูล ----------
 // 24 ภูเขา เริ่มที่ 壬 (337.5°–352.5°) เรียงตามเข็มนาฬิกา
@@ -108,8 +108,8 @@ function houseSpecials(ch, C) {
 // เลขดาวกลางของดาวภูเขา/ดาวน้ำ เปลี่ยนเป็น "ดาวแทน" ของภูเขาตำแหน่งเดียวกัน (地/天/人元) ในวังบ้านเกิดของเลขนั้น
 // ทิศบินคงเดิมตามผังปกติ · เลข 5 ไม่แทน · ดาวแทนของ 24 ภูเขา (เรียงตาม HOUSE_M24):
 const HOUSE_TI_STAR = [2, 1, 1, 7, 7, 9, 1, 2, 2, 6, 6, 6, 7, 9, 9, 2, 2, 1, 9, 7, 7, 6, 6, 6];
-// 4 ผังที่ตาราง StarOP ของ APK ต่างจากสูตร (ยุค-ภูเขานั่ง): ใช้ค่าตาม APK · ลบ = บินถอยหลัง · m = ดาวภูเขา, w = ดาวน้ำ
-const HOUSE_TI_EXC = { '4-15': { m: -2 }, '5-5': { m: -9 }, '5-6': { w: -9 }, '8-17': { m: 6 } };
+// หมายเหตุ: ตาราง StarOP ของ APK F04 ต่างจากสูตร 4 จุด (ยุค 4 นั่ง 未, ยุค 5 นั่ง 寅, ยุค 5 นั่ง 甲, ยุค 8 นั่ง 申)
+// ขัดกับยุคอื่นและกับอีกตารางของ APK เอง จึงถือว่าพิมพ์ผิดและใช้ค่าตามสูตร ห้ามนำค่า 4 จุดนั้นกลับมา
 const HOUSE_TI_BAND = 3;     // ห่างเส้นแบ่งภูเขาไม่เกินกี่องศาจึงใช้ผังทดแทน (เหมือน F04)
 let HOUSE_TI = false;        // ตัวเลือกของผู้ใช้ ค่าเริ่มต้นปิด (F04 เริ่มที่ผังปกติ)
 try { HOUSE_TI = localStorage.getItem('luopan_tigua') === '1'; } catch (e) {}
@@ -124,9 +124,8 @@ function houseChart(facing, period, annualCenter, C, ti) {
     const sFw = houseStarForward(sNum, s.pos, period), fFw = houseStarForward(fNum, f.pos, period);
     let mt = houseFly(sNum, sFw), ft = houseFly(fNum, fFw), tiInfo = null;
     if ((ti === undefined ? HOUSE_TI : ti) && f.dist <= HOUSE_TI_BAND) {
-        const ex = HOUSE_TI_EXC[period + '-' + s.m] || {};
-        const mt2 = ex.m ? houseFly(Math.abs(ex.m), ex.m > 0) : houseFly(houseTiCenter(sNum, s.pos), sFw);
-        const ft2 = ex.w ? houseFly(Math.abs(ex.w), ex.w > 0) : houseFly(houseTiCenter(fNum, f.pos), fFw);
+        const mt2 = houseFly(houseTiCenter(sNum, s.pos), sFw);
+        const ft2 = houseFly(houseTiCenter(fNum, f.pos), fFw);
         tiInfo = { std: { m: sNum, w: fNum }, same: mt2.c === mt.c && mt2.fw === mt.fw && ft2.c === ft.c && ft2.fw === ft.fw };
         mt = mt2; ft = ft2;
     }
